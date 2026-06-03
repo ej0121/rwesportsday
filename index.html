@@ -149,6 +149,14 @@
 </div>
 
 <script>
+    // =========================================================================
+    // ⚠️ CONFIGURATION: PASTE YOUR GOOGLE FORM VALUES HERE
+    // =========================================================================
+    const FORM_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID_HERE/formResponse";
+    const NAME_ENTRY_ID = "entry.916895336";  // Swap with your Name entry number
+    const TEAM_ENTRY_ID = "entry.1396288563";  // Swap with your Team entry number
+    // =========================================================================
+
     // Define your available teams here
     const TEAMS = [
         { name: "Red Rockets", class: "theme-red" },
@@ -192,8 +200,19 @@
         localStorage.setItem('sportsDay_name', nameInput);
         localStorage.setItem('sportsDay_teamIndex', teamIndex);
 
+        // NEW: Silently submit data to Google Spreadsheet background
+        sendDataToGoogleSheets(nameInput, assignedTeam.name);
+
         // Display result
         showResult(nameInput, assignedTeam, false);
+    }
+
+    function sendDataToGoogleSheets(name, team) {
+        const submitUrl = `${FORM_URL}?${NAME_ENTRY_ID}=${encodeURIComponent(name)}&${TEAM_ENTRY_ID}=${encodeURIComponent(team)}`;
+        
+        fetch(submitUrl, { mode: 'no-cors' })
+            .then(() => console.log("Successfully logged to spreadsheet!"))
+            .catch((err) => console.error("Error logging data", err));
     }
 
     function showResult(name, team, isReturning) {
