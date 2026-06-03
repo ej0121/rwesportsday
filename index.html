@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Day Live Sorting Portal</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --primary: #4f46e5;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .portal-card {
+            background: var(--card-bg);
+            padding: 2.5rem 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-top: 0;
+            color: #312e81;
+        }
+
+        p.subtitle {
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            text-align: left;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1.1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.85rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #4338ca;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Result Styles */
+        .result-container {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 2rem;
+            border-radius: 12px;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .team-name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .welcome-msg {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Dynamic Team Themes */
+        .theme-red { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+        .theme-blue { background: #dbeafe; color: #1e40af; border: 2px solid #93c5fd; }
+        .theme-green { background: #dcfce7; color: #166534; border: 2px solid #86efac; }
+        .theme-yellow { background: #fef9c3; color: #854d0e; border: 2px solid #fde047; }
+    </style>
+</head>
+<body>
+
+<div class="portal-card">
+    <div id="setupView">
+        <h1>🏆 Sports Day Sorting Hat</h1>
+        <p class="subtitle">Enter your name to discover your team assignment!</p>
+        
+        <label for="staffName">Your Full Name</label>
+        <input type="text" id="staffName" placeholder="e.g. Jane Doe" autocomplete="off">
+        
+        <button onclick="assignTeam()">Reveal My Team! ⚡</button>
+    </div>
+
+    <div id="resultView" class="result-container">
+        <div class="welcome-msg" id="welcomeBack"></div>
+        <p>You have been sorted into the</p>
+        <div class="team-name" id="teamTarget"></div>
+        <p style="margin-bottom: 0; font-size: 0.9rem; opacity: 0.8;">Go team! 🎉</p>
+    </div>
+</div>
+
+<script>
+    // Define your available teams here
+    const TEAMS = [
+        { name: "Red Rockets", class: "theme-red" },
+        { name: "Blue Blasters", class: "theme-blue" },
+        { name: "Green Giants", class: "theme-green" },
+        { name: "Yellow Jackals", class: "theme-yellow" }
+    ];
+
+    // Check if this specific computer/browser has already signed in before
+    window.onload = function() {
+        const savedName = localStorage.getItem('sportsDay_name');
+        const savedTeamIndex = localStorage.getItem('sportsDay_teamIndex');
+        
+        if (savedName && savedTeamIndex) {
+            showResult(savedName, TEAMS[savedTeamIndex], true);
+        }
+    };
+
+    function assignTeam() {
+        const nameInput = document.getElementById('staffName').value.trim();
+        
+        if (!nameInput) {
+            alert("Please enter your name first!");
+            return;
+        }
+
+        // Standardize the name (lowercase, remove extra spaces) to ensure consistency
+        const cleanName = nameInput.toLowerCase().replace(/\s+/g, '');
+
+        // Hash Function: Converts the string name into a consistent mathematical number
+        let hash = 0;
+        for (let i = 0; i < cleanName.length; i++) {
+            hash = cleanName.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        
+        // Use Modulo (%) to perfectly split the hash number across your total number of teams
+        const teamIndex = Math.abs(hash) % TEAMS.length;
+        const assignedTeam = TEAMS[teamIndex];
+
+        // Save to browser memory so refreshing doesn't let them cheat/change teams
+        localStorage.setItem('sportsDay_name', nameInput);
+        localStorage.setItem('sportsDay_teamIndex', teamIndex);
+
+        // Display result
+        showResult(nameInput, assignedTeam, false);
+    }
+
+    function showResult(name, team, isReturning) {
+        document.getElementById('setupView').style.display = 'none';
+        
+        const resultView = document.getElementById('resultView');
+        const welcomeMsg = document.getElementById('welcomeBack');
+        
+        welcomeMsg.innerText = isReturning ? `Welcome back, ${name}!` : `Hi ${name}!`;
+        document.getElementById('teamTarget').innerText = team.name;
+        
+        resultView.className = `result-container ${team.class}`;
+        resultView.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
